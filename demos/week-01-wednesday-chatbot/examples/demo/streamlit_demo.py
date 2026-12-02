@@ -114,8 +114,12 @@ if question:
             # chain.stream(): 답변을 한 번에 다 받지 않고 조각조각 받아요.
             # st.write_stream(): 받은 조각을 화면에 바로 이어 붙이고, 끝나면 전체 답을 돌려줘요.
             answer = st.write_stream(build_chain().stream({"question": question, "history": history}))
-        except Exception:
+        except Exception as error:
             # 키가 틀렸거나 인터넷이 끊기는 등 오류가 나면 여기로 와요.
+            # 원인을 찾을 수 있게 오류 종류와 상태 코드만 서버 로그(터미널·Vercel Logs)에 남겨요.
+            # 예: AuthenticationError 401 → 키가 틀림 / APIConnectionError → 인터넷 연결 문제
+            # (키 값은 절대 출력하지 않아요.)
+            print(f"[demo] Claude 호출 실패: {type(error).__name__} {getattr(error, 'status_code', '')}", flush=True)
             st.session_state.messages.pop()  # 답을 못 받았으니 방금 저장한 질문은 지워요.
             st.error("Claude 응답을 받지 못했어요. API 키와 인터넷 연결을 확인하세요.")
             st.stop()
